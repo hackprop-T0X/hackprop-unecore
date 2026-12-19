@@ -1,0 +1,36 @@
+<!doctype html><html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HackProp köməkçisi</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1b1f24;--mut:#6b7280;--acc:#6d28d9;--line:#e5e7eb}
+@media(prefers-color-scheme:dark){:root{--bg:#12141a;--card:#1b1f27;--ink:#e7e9ee;--mut:#9aa3b2;--acc:#a78bfa;--line:#2b303b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:1fr 260px}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+#log{height:60vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.m{max-width:85%;padding:10px 12px;border-radius:12px;white-space:pre-wrap}
+.u{align-self:flex-end;background:var(--acc);color:#fff}.b{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.src{display:inline-block;margin:6px 4px 0 0;padding:1px 8px;border-radius:99px;background:var(--line);color:var(--mut);font-size:12px}
+form{display:flex;gap:8px;margin-top:10px}input,select,button{font:inherit;border-radius:8px;border:1px solid var(--line);padding:10px;background:var(--card);color:var(--ink)}
+input{flex:1}button{background:var(--acc);color:#fff;border:0;cursor:pointer}
+h3{margin:0 0 8px;font-size:15px}dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}dt{color:var(--mut)}dd{margin:0;text-align:right}
+</style></head><body><div class="wrap">
+<div class="card"><h3>Azercell köməkçisi (sınaq)</h3><div id="log"></div>
+<form id="f"><input id="t" placeholder="Mesajınızı yazın…" autocomplete="off" required><button>Göndər</button></form></div>
+<div class="card"><h3>Sınaq hesabı</h3>
+<select id="fx"><option>split</option><option>standard</option><option>exact</option><option>wallet</option><option>low</option><option>blocked</option><option>used94</option><option>used95</option><option>weekly</option><option>offline</option><option>reject_once</option><option>lost_once</option></select>
+<button id="new" type="button" style="margin:8px 0;width:100%">Yeni söhbət</button>
+<dl><dt>Tarif</dt><dd id="s_t">–</dd><dt>Mobil balans</dt><dd id="s_m">–</dd><dt>Pulqabı</dt><dd id="s_w">–</dd><dt>Xətt</dt><dd id="s_l">–</dd><dt>Paketlər</dt><dd id="s_p">–</dd></dl></div></div>
+<script>
+let sid=null;const log=document.getElementById('log'),$=id=>document.getElementById(id);
+const azn=q=>(q/100).toFixed(2).replace('.',',')+' manat';
+function add(cls,text,src){const d=document.createElement('div');d.className='m '+cls;d.textContent=text;
+ (src||[]).forEach(s=>{const e=document.createElement('span');e.className='src';e.textContent=s;d.appendChild(e)});log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function state(s){if(!s)return;$('s_t').textContent=s.tariff;$('s_m').textContent=azn(s.mobile_q);$('s_w').textContent=azn(s.wallet_q);
+ $('s_l').textContent=s.line_status==='active'?'açıq':'bağlı';$('s_p').textContent=s.packs.map(p=>p.pack_id+' ('+p.used_pct+'%)').join(', ')||'yoxdur'}
+$('new').onclick=()=>{sid=null;log.innerHTML='';['s_t','s_m','s_w','s_l','s_p'].forEach(i=>$(i).textContent='–')};
+$('f').onsubmit=async e=>{e.preventDefault();const m=$('t').value.trim();if(!m)return;$('t').value='';add('u',m);const w=add('b','…');
+ try{const r=await fetch('/api/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:sid,fixture:$('fx').value,message:m})});
+  const d=await r.json();if(!r.ok)throw 0;sid=d.session_id;w.remove();add('b',d.reply,d.source_ids);state(d.state)}
+ catch(_){w.textContent='Xəta baş verdi. Yenidən cəhd edin.'}};
+</script></body></html>
