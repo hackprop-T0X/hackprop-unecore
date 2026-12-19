@@ -1,5 +1,5 @@
 # Fly.io konfiqurasiyası. "app" adını özünüzə uyğun dəyişin (unikal olmalıdır).
-app = "unecore-hackprop"
+app = "hackprop-unecore"
 primary_region = "fra"
 
 [build]
